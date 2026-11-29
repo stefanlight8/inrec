@@ -1,0 +1,9 @@
+[package]
+name = "inrec-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+postcard = { version = "1.2.0", default-features = false, features = ["alloc", "use-std"] }
+serde = { version = "1.0.229", default-features = false, features = ["derive", "std", "alloc"] }
+thiserror = "2.0.21"
