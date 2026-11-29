@@ -1,0 +1,7 @@
+[package]
+name = "inrec"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }

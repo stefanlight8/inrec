@@ -1,8 +1,9 @@
 use std::io::Read;
 
-use crate::{event::Event, format::error::FormatError};
-
-use super::{MAGIC, VERSION};
+use crate::{
+    event::Event,
+    format::{MAGIC, VERSION, error::FormatError},
+};
 
 pub fn read_header<R: Read>(reader: &mut R) -> Result<(), FormatError> {
     let mut magic = [0u8; 4];

@@ -1,0 +1,6 @@
+[package]
+name = "inrec-capture"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]

@@ -1,8 +1,9 @@
 use std::io::Write;
 
-use crate::{event::Event, format::error::FormatError};
-
-use super::{MAGIC, VERSION};
+use crate::{
+    event::Event,
+    format::{MAGIC, VERSION, error::FormatError},
+};
 
 pub fn write_header<W: Write>(writer: &mut W) -> Result<(), FormatError> {
     writer.write_all(MAGIC)?;
