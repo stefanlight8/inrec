@@ -4,3 +4,9 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+inrec-core = { workspace = true }
+
+anyhow = { workspace = true }
+
+rdev = "0.5.3"
+crossbeam-channel = "0.5.17"

@@ -9,4 +9,5 @@ edition = '2024'
 [workspace.dependencies]
 inrec-core = { path = "crates/inrec-core" }
 inrec-capture = { path = "crates/inrec-capture" }
-inrec-render = { path = "crates/inrec-render" }
+
+anyhow = "1.0.105"

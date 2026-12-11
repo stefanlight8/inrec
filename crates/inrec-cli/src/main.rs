@@ -1,3 +1,6 @@
+use std::path::PathBuf;
+
+use anyhow::Error;
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
@@ -10,11 +13,19 @@ struct Command {
 #[derive(Subcommand)]
 pub enum SubCommand {
     /// Capture input
-    Capture,
+    Capture {
+        #[arg(short, long)]
+        output: PathBuf,
+    },
     /// Render input
     Render,
 }
 
-fn main() {
+fn main() -> Result<(), Error> {
     let args = Command::parse();
+
+    match args.subcommand {
+        SubCommand::Capture { output } => inrec_capture::run(&output),
+        _ => todo!(),
+    }
 }
