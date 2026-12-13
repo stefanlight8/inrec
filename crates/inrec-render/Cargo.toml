@@ -4,3 +4,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+anyhow = { workspace = true }
+serde = { workspace = true }
+
+skia-safe = { version = "0.158.0", default-features = false, features = ["binary-cache", "embed-icudtl"] }

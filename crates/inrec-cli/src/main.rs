@@ -26,6 +26,7 @@ fn main() -> Result<(), Error> {
 
     match args.subcommand {
         SubCommand::Capture { output } => inrec_capture::run(&output),
+        SubCommand::Render => inrec_render::run(),
         _ => todo!(),
     }
 }
