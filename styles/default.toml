@@ -1,0 +1,17 @@
+font_family_name = "Fira Code"
+font_typeface_index = 1
+font_size = 40.0
+
+[key_style.normal]
+background_color = [0, 0, 0, 0]
+stroke_color = [255, 255, 255, 255]
+stroke_width = 2.0
+corner_radius = 20.0
+text_color = [255, 255, 255, 255]
+
+[key_style.pressed]
+background_color = [255, 255, 255, 255]
+stroke_color = [255, 255, 255, 255,]
+stroke_width = 2.0
+corner_radius = 20.0
+text_color = [255, 0, 0, 0,]

@@ -18,7 +18,10 @@ pub enum SubCommand {
         output: PathBuf,
     },
     /// Render input
-    Render,
+    Render {
+        layout: PathBuf,
+        style: Option<PathBuf>,
+    },
 }
 
 fn main() -> Result<(), Error> {
@@ -26,7 +29,7 @@ fn main() -> Result<(), Error> {
 
     match args.subcommand {
         SubCommand::Capture { output } => inrec_capture::run(&output),
-        SubCommand::Render => inrec_render::run(),
+        SubCommand::Render { layout, style } => inrec_render::run(layout, style),
         _ => todo!(),
     }
 }

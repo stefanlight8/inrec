@@ -1,0 +1,13 @@
+unit = 124.0
+gap = 6.0
+rows = [
+    [
+        { width = 1.0 },
+        "KeyW"
+    ],
+    [
+        "KeyA",
+        "KeyS",
+        "KeyD"
+    ]
+]
