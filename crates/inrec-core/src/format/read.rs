@@ -27,15 +27,23 @@ pub fn read_header<R: Read>(reader: &mut R) -> Result<(), FormatError> {
     Ok(())
 }
 
-pub fn read_chunk<R: Read>(reader: &mut R) -> Result<Vec<Event>, FormatError> {
+pub fn read_chunk<R: Read>(reader: &mut R) -> Result<Option<Vec<Event>>, FormatError> {
     let mut len = [0u8; 4];
-    reader.read_exact(&mut len)?;
+
+    match reader.read_exact(&mut len) {
+        Ok(()) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => {
+            return Ok(None);
+        }
+        Err(e) => {
+            return Err(e.into());
+        }
+    }
 
     let len = u32::from_le_bytes(len) as usize;
-
     let mut payload = vec![0u8; len];
 
     reader.read_exact(&mut payload)?;
 
-    Ok(postcard::from_bytes(&payload)?)
+    Ok(Some(postcard::from_bytes(&payload)?))
 }

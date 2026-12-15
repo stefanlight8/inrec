@@ -1,4 +1,4 @@
-use skia_safe::{Canvas, Paint, PaintStyle, RRect, Rect, utils::text_utils::Align};
+use skia_safe::{Canvas, Paint, PaintStyle, Point, RRect, Rect, utils::text_utils::Align};
 
 use crate::{state::State, utils::key_label};
 
@@ -48,9 +48,15 @@ impl KeyView {
         let mut text_paint = Paint::default();
         text_paint.set_color(key_style.text_color);
 
+        let metrics = state.font_metrics;
+        let center = self.bounds.center();
+
         canvas.draw_text_align(
             key_label(&self.key),
-            self.bounds.center(),
+            Point::new(
+                center.x,
+                center.y - (metrics.ascent + metrics.descent) / 2.0,
+            ),
             &state.font,
             &text_paint,
             Align::Center,

@@ -22,7 +22,7 @@ impl<W: Write> Recorder<W> {
 
     pub fn record(&mut self, event: InputEvent) {
         let event = Event {
-            time: event.timestamp.duration_since(self.start).as_millis() as u64,
+            delta_ns: event.timestamp.duration_since(self.start).as_millis() as u64,
             event_type: event.event_type,
         };
 
