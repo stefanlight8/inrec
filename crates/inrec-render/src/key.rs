@@ -52,7 +52,11 @@ impl KeyView {
         let center = self.bounds.center();
 
         canvas.draw_text_align(
-            key_label(&self.key),
+            style
+                .custom_labels
+                .get(&self.key)
+                .map(String::as_str)
+                .unwrap_or(key_label(&self.key)),
             Point::new(
                 center.x,
                 center.y - (metrics.ascent + metrics.descent) / 2.0,
