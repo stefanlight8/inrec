@@ -13,8 +13,6 @@ pub fn input_listener(tx: Sender<InputEvent>) -> Result<(), Error> {
                 event_type,
             };
 
-            println!("{:?}", event);
-
             if tx.send(event).is_err() {
                 eprintln!("Receiver dropped");
             }

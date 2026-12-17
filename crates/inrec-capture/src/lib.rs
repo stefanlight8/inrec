@@ -1,5 +1,6 @@
 mod convert;
 mod event;
+mod input_monitor;
 mod recorder;
 mod workers;
 
@@ -10,6 +11,7 @@ use crossbeam_channel::unbounded;
 use inrec_core::format::write::write_header;
 
 use crate::{
+    input_monitor::InputMonitor,
     recorder::Recorder,
     workers::{file_recorder, input_listener},
 };
@@ -23,8 +25,9 @@ pub fn run(output_path: impl AsRef<Path>) -> Result<(), Error> {
     let input_listener = thread::spawn(move || input_listener(tx));
     let file_recorder = thread::spawn(move || {
         let recorder = Recorder::new(file);
+        let input_monitor = InputMonitor::new();
 
-        file_recorder(rx, recorder);
+        file_recorder(rx, input_monitor, recorder);
     });
 
     input_listener.join();

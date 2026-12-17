@@ -51,6 +51,7 @@ impl FfmpegEncoder {
     }
 
     pub fn finish(mut self) -> Result<(), Error> {
+        self.stdin.flush()?;
         drop(self.stdin);
         self.child.wait()?;
         Ok(())

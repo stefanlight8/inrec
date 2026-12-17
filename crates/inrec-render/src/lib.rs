@@ -9,8 +9,12 @@ mod utils;
 use std::{fs::File, io::BufReader, path::Path};
 
 use anyhow::Error;
-use inrec_core::{Event, format::read::read_chunk};
-use skia_safe::{Font, FontMgr, surfaces::raster_n32_premul};
+use inrec_core::{
+    Event,
+    event::EventType,
+    format::read::{read_chunk, read_header},
+};
+use skia_safe::{Color, Font, FontMgr, surfaces::raster_n32_premul};
 
 use crate::{
     config::{layout::Layout, style::Style},
@@ -26,17 +30,25 @@ pub fn run(
     style_path: Option<impl AsRef<Path>>,
     fps: Option<u32>,
 ) -> Result<(), Error> {
+    let fps = fps.unwrap_or(60);
+
+    let layout = Layout::load_file(layout_path)?;
+    println!("loaded layout: {}", toml::to_string_pretty(&layout)?);
     let style = style_path.as_ref().map_or_else(Style::default, |path| {
         Style::load_file(path).unwrap_or_default()
     });
-    let layout = Layout::load_file(layout_path)?;
+    println!("loaded style: {}", toml::to_string_pretty(&style)?);
 
     let mut events: Vec<Event> = Vec::new();
+    println!("reading {}", input.as_ref().display());
     let file = File::open(input)?;
     let mut reader = BufReader::new(file);
+
+    read_header(&mut reader)?;
     while let Some(mut chunk) = read_chunk(&mut reader)? {
         events.append(&mut chunk);
     }
+    println!("events: {:?}", events);
 
     let fontmgr = FontMgr::new();
     let typeface = fontmgr
@@ -47,7 +59,7 @@ pub fn run(
 
     let state = State::new(style, font);
 
-    let keyboard = KeyboardView::from_layout(&layout);
+    let mut keyboard = KeyboardView::from_layout(&layout);
 
     let size = keyboard.bounds.size().to_ceil();
 
@@ -57,14 +69,42 @@ pub fn run(
 
     let mut surface = raster_n32_premul(size).unwrap();
     let image_info = surface.image_info();
-    let mut encoder = FfmpegEncoder::new(output, width, height, fps.unwrap_or(60))?;
+    let mut encoder = FfmpegEncoder::new(output, width, height, fps)?;
+
+    let duration_us = events.last().unwrap().delta_us;
+
+    let mut event_index = 0;
+    let mut frame = 0u64;
 
     loop {
+        let current_time = frame * 1_000_000 / fps as u64;
+
+        if current_time > duration_us {
+            break;
+        }
+
+        while event_index < events.len() && events[event_index].delta_us <= current_time {
+            match events[event_index].event_type {
+                EventType::KeyDown(key) => {
+                    keyboard.press(key);
+                }
+                EventType::KeyUp(key) => {
+                    keyboard.unpress(key);
+                }
+            }
+
+            event_index += 1;
+        }
+
         let canvas = surface.canvas();
+        canvas.clear(Color::TRANSPARENT);
         keyboard.draw(&state, &canvas);
 
         surface.read_pixels(&image_info, &mut pixels, image_info.min_row_bytes(), (0, 0));
+
         encoder.write_frame(&pixels)?;
+
+        frame += 1;
     }
 
     encoder.finish()?;

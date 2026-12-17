@@ -10,6 +10,8 @@ pub fn read_header<R: Read>(reader: &mut R) -> Result<(), FormatError> {
 
     reader.read_exact(&mut magic)?;
 
+    println!("magic: {:?}", magic);
+
     if &magic != MAGIC {
         return Err(FormatError::InvalidMagic);
     }
@@ -19,6 +21,8 @@ pub fn read_header<R: Read>(reader: &mut R) -> Result<(), FormatError> {
     reader.read_exact(&mut version)?;
 
     let version = u16::from_le_bytes(version);
+
+    println!("version: {:?}", version);
 
     if version != VERSION {
         return Err(FormatError::InvalidVersion(version));

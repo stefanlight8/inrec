@@ -16,16 +16,15 @@ impl<W: Write> Recorder<W> {
         Recorder {
             writer,
             start: Instant::now(),
-            buffer: Vec::with_capacity(512),
+            buffer: Vec::new(),
         }
     }
 
     pub fn record(&mut self, event: InputEvent) {
         let event = Event {
-            delta_ns: event.timestamp.duration_since(self.start).as_millis() as u64,
+            delta_us: event.timestamp.duration_since(self.start).as_micros() as u64,
             event_type: event.event_type,
         };
-
         self.buffer.push(event);
     }
 
@@ -39,5 +38,11 @@ impl<W: Write> Recorder<W> {
         self.buffer.clear();
 
         Ok(())
+    }
+}
+
+impl<W: Write> Drop for Recorder<W> {
+    fn drop(&mut self) {
+        let _ = self.flush(); // TODO: trace
     }
 }
