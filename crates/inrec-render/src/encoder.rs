@@ -32,8 +32,8 @@ impl FfmpegEncoder {
                 "4444",
                 "-pix_fmt",
                 "yuva444p10le",
-                "-vendor",
-                "apl0",
+                "-alpha_bits",
+                "8",
                 output.as_ref().to_str().unwrap(),
             ])
             .stdin(Stdio::piped())
