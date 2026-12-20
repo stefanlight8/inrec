@@ -71,16 +71,4 @@ impl KeyboardView {
             view.draw(state, canvas);
         }
     }
-
-    pub fn press(&mut self, key: inrec_core::Key) {
-        if let Some(view) = self.keys.get_mut(&key) {
-            view.pressed = true;
-        }
-    }
-
-    pub fn unpress(&mut self, key: inrec_core::Key) {
-        if let Some(view) = self.keys.get_mut(&key) {
-            view.pressed = false;
-        }
-    }
 }

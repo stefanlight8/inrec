@@ -5,21 +5,17 @@ use crate::{state::State, utils::key_label};
 pub struct KeyView {
     pub key: inrec_core::Key,
     pub bounds: Rect,
-    pub pressed: bool,
 }
 
 impl KeyView {
     pub fn new(key: inrec_core::Key, bounds: Rect) -> Self {
-        KeyView {
-            key,
-            bounds,
-            pressed: false,
-        }
+        KeyView { key, bounds }
     }
 
     pub fn draw(&self, state: &State, canvas: &Canvas) {
         let style = &state.style;
-        let key_style = if self.pressed {
+        let pressed = state.pressed_keys.contains(&self.key);
+        let key_style = if pressed {
             &style.key_style.pressed
         } else {
             &style.key_style.normal

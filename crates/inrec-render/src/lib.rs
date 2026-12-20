@@ -57,9 +57,8 @@ pub fn run(
         .unwrap();
     let font = Font::from_typeface(typeface, Some(style.font_size));
 
-    let state = State::new(style, font);
-
-    let mut keyboard = KeyboardView::from_layout(&layout);
+    let mut state = State::new(style, font);
+    let keyboard = KeyboardView::from_layout(&layout);
 
     let size = keyboard.bounds.size().to_ceil();
 
@@ -86,10 +85,10 @@ pub fn run(
         while event_index < events.len() && events[event_index].delta_us <= current_time {
             match events[event_index].event_type {
                 EventType::KeyDown(key) => {
-                    keyboard.press(key);
+                    state.pressed_keys.insert(key);
                 }
                 EventType::KeyUp(key) => {
-                    keyboard.unpress(key);
+                    state.pressed_keys.remove(&key);
                 }
             }
 
