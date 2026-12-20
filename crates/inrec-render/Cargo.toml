@@ -10,5 +10,4 @@ anyhow = { workspace = true }
 serde = { workspace = true }
 
 skia-safe = { version = "0.158.0", default-features = false, features = ["binary-cache", "embed-icudtl"] }
-serde_toml = "0.0.1"
 toml = { version = "1.2.3", features = ["serde"] }
