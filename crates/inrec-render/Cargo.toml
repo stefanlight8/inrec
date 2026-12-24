@@ -8,6 +8,5 @@ inrec-core = { workspace = true }
 
 anyhow = { workspace = true }
 serde = { workspace = true }
-
-skia-safe = { version = "0.158.0", default-features = false, features = ["binary-cache", "embed-icudtl"] }
 toml = { version = "1.2.3", features = ["serde"] }
+tiny-skia = "0.12.0"

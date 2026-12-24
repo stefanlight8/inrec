@@ -10,6 +10,7 @@ pub struct Layout {
     pub unit: f32,
     pub gap: f32,
     pub rows: Vec<Row>,
+    pub padding: Option<f32>,
 }
 
 impl Layout {

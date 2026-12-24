@@ -1,23 +1,20 @@
-use std::collections::HashMap;
+use tiny_skia::{Rect, Size};
 
-use skia_safe::{Canvas, Rect};
+use crate::config::layout::{Item, Layout};
 
-use crate::{
-    config::layout::{Item, Layout},
-    key::KeyView,
-    state::State,
-};
-
-pub struct KeyboardView {
-    pub bounds: Rect,
-    pub keys: HashMap<inrec_core::Key, KeyView>,
+pub struct Keyboard {
+    pub size: Size,
+    pub keys: Vec<(inrec_core::Key, Rect)>,
 }
 
-impl KeyboardView {
+impl Keyboard {
     pub fn from_layout(layout: &Layout) -> Self {
-        let mut keys = HashMap::new();
-        let mut max_width: f32 = 0.0;
-        let padding = layout.gap;
+        let gap = layout.gap;
+        let padding = layout.padding.unwrap_or(0.0);
+        let unit = layout.unit;
+
+        let mut width = 0.0;
+        let mut keys = Vec::new();
 
         let mut y = padding;
 
@@ -27,48 +24,39 @@ impl KeyboardView {
             for item in &row.0 {
                 match item {
                     Item::Key(key) => {
-                        let rect = Rect::from_xywh(x, y, layout.unit, layout.unit);
+                        let rect = Rect::from_xywh(x, y, unit, unit).unwrap();
 
-                        keys.insert(*key, KeyView::new(*key, rect));
+                        keys.push((*key, rect));
 
-                        x += layout.unit + layout.gap;
+                        x += unit + gap;
                     }
-
                     Item::CustomKey { key, width } => {
-                        let w = layout.unit * *width;
-                        let rect = Rect::from_xywh(x, y, w, layout.unit);
+                        let width = width * unit;
+                        let rect = Rect::from_xywh(x, y, width, unit).unwrap();
 
-                        keys.insert(*key, KeyView::new(*key, rect));
+                        keys.push((*key, rect));
 
-                        x += w + layout.gap;
+                        x += width + gap;
                     }
-
                     Item::Space { width } => {
-                        x += layout.unit * *width + layout.gap;
+                        x += layout.unit * width + layout.gap;
                     }
                 }
             }
 
             if x > 0.0 {
-                x -= layout.gap;
+                x -= gap;
             }
 
-            max_width = max_width.max(x);
-
-            y += layout.unit + layout.gap;
+            width = x.max(width);
+            y += unit + gap;
         }
 
-        let height = if y > 0.0 { y - layout.gap } else { 0.0 };
+        let height = if y > 0.0 { y - gap } else { 0.0 };
 
-        Self {
-            bounds: Rect::from_xywh(0.0, 0.0, max_width + padding, height + padding),
+        Keyboard {
+            size: Size::from_wh(width, height).unwrap(),
             keys,
-        }
-    }
-
-    pub fn draw(&self, state: &State, canvas: &Canvas) {
-        for (_, view) in &self.keys {
-            view.draw(state, canvas);
         }
     }
 }
