@@ -338,6 +338,7 @@ dependencies = [
  "anyhow",
  "clap",
  "inrec-capture",
+ "inrec-core",
  "inrec-render",
 ]
 

@@ -3,6 +3,7 @@ mod config;
 mod encoder;
 mod key;
 mod keyboard;
+mod shapes;
 mod state;
 mod utils;
 
@@ -26,7 +27,7 @@ pub fn render_png(layout: PathBuf, style: Option<PathBuf>, output: PathBuf) -> R
         Style::load_file(path).unwrap_or_default()
     });
 
-    let state = State::new(style);
+    let mut state = State::new(style);
     let keyboard = Keyboard::from_layout(&layout);
 
     let width = (keyboard.size.width() + padding).ceil() as u32;
